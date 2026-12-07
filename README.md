@@ -1,14 +1,5 @@
-# Paan Doctor · पान डॉक्टर · પાન ડૉક્ટર
+# Paan Doctor
 
-An AI-powered plant disease finder for Android. Take a photo of a sick betel (paan) leaf and the app tells you the disease name and how to cure it.
+Public information page for the Paan Doctor science project: an Android app that finds plant diseases from a photo, in Gujarati, Hindi and English.
 
-Available in **Gujarati**, **Hindi**, and **English**.
-
-## What is in this repository
-
-- `PROJECT_SUMMARY.md`: overview of the project
-- `SCIENCE_FAIR_GUIDE.md`: science fair presentation guide
-- `screenshots/`: the app in Gujarati, Hindi, and English
-- `poster.png`: the project poster
-
-The source code is kept separately and is not published here.
+The page is `index.html`. Screenshots are in `screenshots/`.

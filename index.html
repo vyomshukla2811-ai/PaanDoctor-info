@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B6A27">
+<meta name="description" content="Paan Doctor: an Android app that finds plant diseases from a photo. Available in Gujarati, Hindi and English.">
+<title>Paan Doctor · પાન ડૉક્ટર · पान डॉक्टर</title>
+<style>
+  :root{
+    --ground:#F1F4EA; --surface:#FBFCF7; --ink:#1E2A1B; --muted:#5B6853;
+    --line:#D3DBC8; --accent:#3B6A27; --accent-dark:#2d5620; --accent-soft:#DDE9D2;
+    --amber-soft:#F7E8C8; --amber:#8a5a0a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--ground);color:var(--ink);line-height:1.6;font-size:17px;
+    font-family:system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans Gujarati","Noto Sans Devanagari","Nirmala UI",Roboto,Arial,sans-serif;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 40px}
+
+  /* language switcher */
+  .langbar{position:sticky;top:0;z-index:10;background:rgba(241,244,234,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .langbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
+  .langbar .brand{font-weight:800;color:var(--accent);font-size:18px;white-space:nowrap}
+  .seg{display:flex;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+  .seg button{
+    border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;
+    padding:7px 14px;border-radius:999px;cursor:pointer;min-height:38px
+  }
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .seg button:focus-visible{outline:3px solid #8fb97c;outline-offset:1px}
+
+  /* hero */
+  .hero{
+    margin-top:18px;background:linear-gradient(135deg,var(--accent) 0%,var(--accent-dark) 100%);
+    color:#fff;border-radius:22px;padding:28px 22px;display:grid;gap:22px;
+    box-shadow:0 12px 30px -12px rgba(45,86,32,.55)
+  }
+  .hero h1{font-size:40px;line-height:1.15;font-weight:800}
+  .hero .names{opacity:.85;font-size:15px;margin-top:4px}
+  .hero .tag{font-size:21px;font-weight:700;margin-top:14px}
+  .hero p{opacity:.96;margin-top:10px}
+  .hero .shot{display:flex;justify-content:center}
+  .hero .shot img{width:min(260px,70%);border-radius:22px;box-shadow:0 14px 30px rgba(0,0,0,.35);background:#fff}
+  @media (min-width:640px){
+    .hero{grid-template-columns:1.2fr .8fr;align-items:center;padding:34px 30px}
+    .hero .shot img{width:100%}
+  }
+
+  h2{font-size:26px;line-height:1.25;margin:34px 0 14px;color:var(--accent-dark)}
+  .sub{color:var(--muted);margin:-6px 0 14px}
+
+  /* steps */
+  .steps{display:grid;gap:12px;counter-reset:s}
+  .step{display:flex;gap:14px;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:16px}
+  .step::before{
+    counter-increment:s;content:counter(s);flex:0 0 40px;height:40px;border-radius:50%;
+    background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center
+  }
+  .step b{display:block;font-size:18px}
+  .step span{color:var(--muted)}
+
+  /* features */
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media (min-width:600px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:16px}
+  .card b{display:block;font-size:18px;color:var(--accent-dark);margin-bottom:4px}
+  .card span{color:var(--muted)}
+
+  /* screenshots */
+  .shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px}
+  .shots figure{flex:0 0 220px;scroll-snap-align:center;text-align:center}
+  .shots img{width:100%;border-radius:18px;border:3px solid transparent;box-shadow:0 8px 22px rgba(0,0,0,.16);background:#fff}
+  .shots figure.on img{border-color:var(--accent)}
+  .shots figcaption{margin-top:10px;font-weight:700}
+  @media (min-width:760px){.shots{justify-content:center;overflow:visible;flex-wrap:wrap}}
+
+  /* tips and notes */
+  .tips{list-style:none;display:grid;gap:10px}
+  .tips li{background:var(--accent-soft);border-radius:14px;padding:12px 14px 12px 44px;position:relative}
+  .tips li::before{content:"✓";position:absolute;left:14px;top:11px;font-weight:800;color:var(--accent)}
+  .note{background:var(--amber-soft);border-radius:18px;padding:16px 18px;display:grid;gap:8px}
+  .note h2{margin:0 0 4px;color:var(--amber);font-size:22px}
+
+  footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+
+<div class="langbar">
+  <div class="wrap">
+    <div class="brand" data-i="appName">Paan Doctor</div>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-lang="gu" aria-pressed="false">ગુજરાતી</button>
+      <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
+      <button type="button" data-lang="en" aria-pressed="true">English</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div>
+      <h1 data-i="appName">Paan Doctor</h1>
+      <div class="names">પાન ડૉક્ટર · पान डॉक्टर · Paan Doctor</div>
+      <div class="tag" data-i="tagline">Find your plant's disease from a photo</div>
+      <p data-i="heroSub">Paan Doctor is an Android app for farmers and gardeners. Take a photo of a sick leaf and the AI tells you the disease name, its cause and how to cure it, in Gujarati, Hindi or English.</p>
+    </div>
+    <div class="shot"><img id="heroShot" src="screenshots/screen-en.png" alt="Paan Doctor home screen"></div>
+  </section>
+
+  <h2 data-i="howTitle">How it works</h2>
+  <div class="steps">
+    <div class="step"><div><b data-i="s1t">Take a photo</b><span data-i="s1d">Open the camera or pick a photo from your gallery. Keep one leaf in the frame, in daylight.</span></div></div>
+    <div class="step"><div><b data-i="s2t">AI checks the photo</b><span data-i="s2d">Google's Gemini AI looks at the photo. This takes about 10 to 40 seconds and needs internet.</span></div></div>
+    <div class="step"><div><b data-i="s3t">See the result</b><span data-i="s3d">The app shows the plant, the disease, its cause, how sure the AI is, and the signs to look for.</span></div></div>
+    <div class="step"><div><b data-i="s4t">Get the cure</b><span data-i="s4d">You get natural and home remedies, chemical treatment, and ways to stop the disease coming back.</span></div></div>
+  </div>
+
+  <h2 data-i="featTitle">What is inside the app</h2>
+  <div class="grid">
+    <div class="card"><b data-i="f1t">Photo check with AI</b><span data-i="f1d">Take a photo or pick one from your gallery. Get the disease name and what to do.</span></div>
+    <div class="card"><b data-i="f2t">Common diseases guide</b><span data-i="f2d">38 diseases with signs, cause and cure, often seen on crops in Gujarat. No photo needed.</span></div>
+    <div class="card"><b data-i="f3t">32 plants</b><span data-i="f3d">Tulsi, Mogra, Mango, Cotton, Rice and 27 more. Tap a plant to see its care and diseases.</span></div>
+    <div class="card"><b data-i="f4t">Plant care and fertiliser</b><span data-i="f4d">The right water, sun, soil and fertiliser, so disease never starts.</span></div>
+    <div class="card"><b data-i="f5t">Search by typing or voice</b><span data-i="f5d">Find a plant or a disease by typing or speaking its name.</span></div>
+    <div class="card"><b data-i="f6t">Read aloud</b><span data-i="f6d">The app can read the information out loud in your language.</span></div>
+    <div class="card"><b data-i="f7t">Three languages</b><span data-i="f7d">Gujarati, Hindi and English. Switch language any time inside the app.</span></div>
+  </div>
+
+  <h2 data-i="shotsTitle">The app in three languages</h2>
+  <p class="sub" data-i="shotsSub">The same app and the same screen, shown in Gujarati, Hindi and English.</p>
+  <div class="shots">
+    <figure data-fig="gu"><img src="screenshots/screen-gu.png" alt="Paan Doctor in Gujarati" loading="lazy"><figcaption>ગુજરાતી</figcaption></figure>
+    <figure data-fig="hi"><img src="screenshots/screen-hi.png" alt="Paan Doctor in Hindi" loading="lazy"><figcaption>हिन्दी</figcaption></figure>
+    <figure data-fig="en"><img src="screenshots/screen-en.png" alt="Paan Doctor in English" loading="lazy"><figcaption>English</figcaption></figure>
+    <figure><img src="screenshots/screen-0-language-picker.png" alt="Language selection screen" loading="lazy"><figcaption data-i="pickCap">Choose your language at the start</figcaption></figure>
+  </div>
+
+  <h2 data-i="disTitle">Inside a disease page</h2>
+  <p class="sub" data-i="disSub">Signs to look for, natural and home remedies, chemical treatment and how to prevent the disease.</p>
+  <div class="shots">
+    <figure data-fig="gu"><img src="screenshots/disease-gu.png" alt="Disease page in Gujarati" loading="lazy"><figcaption>ગુજરાતી</figcaption></figure>
+    <figure data-fig="hi"><img src="screenshots/disease-hi.png" alt="Disease page in Hindi" loading="lazy"><figcaption>हिन्दी</figcaption></figure>
+    <figure data-fig="en"><img src="screenshots/disease-en.png" alt="Disease page in English" loading="lazy"><figcaption>English</figcaption></figure>
+  </div>
+
+  <h2 data-i="tipsTitle">How to take a good photo</h2>
+  <ul class="tips">
+    <li data-i="tip1">Keep one leaf or branch in the frame.</li>
+    <li data-i="tip2">Use daylight, without flash.</li>
+    <li data-i="tip3">The spots or damaged part must be clearly visible.</li>
+    <li data-i="tip4">Check both the top and underside of the leaf.</li>
+  </ul>
+
+  <div class="note" style="margin-top:34px">
+    <h2 data-i="noteTitle">Please note</h2>
+    <div data-i="note1">The AI answer is guidance, not a final diagnosis.</div>
+    <div data-i="note2">Wear gloves and a mask while spraying, and follow the label. To confirm, ask your nearest Krishi Vigyan Kendra or agriculture officer.</div>
+    <div data-i="note3">For the photo check, the photo is sent over the internet to Google's Gemini AI.</div>
+  </div>
+
+  <footer>
+    <div><b data-i="appName">Paan Doctor</b> · <span data-i="sci">Science project</span></div>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  var T = {
+    gu: {
+      appName: "પાન ડૉક્ટર",
+      tagline: "ફોટો પરથી છોડનો રોગ ઓળખો",
+      heroSub: "પાન ડૉક્ટર ખેડૂતો અને બાગકામ કરનારા માટેની Android ઍપ છે. રોગવાળા પાનનો ફોટો પાડો, અને AI રોગનું નામ, તેનું કારણ અને ઇલાજ બતાવશે, ગુજરાતી, હિન્દી કે અંગ્રેજીમાં.",
+      howTitle: "આ કેવી રીતે કામ કરે છે",
+      s1t: "ફોટો પાડો", s1d: "કૅમેરા ખોલો અથવા ગૅલેરીમાંથી ફોટો પસંદ કરો. દિવસના અજવાળામાં એક પાન ફ્રેમમાં રાખો.",
+      s2t: "AI ફોટો તપાસે છે", s2d: "Google નું Gemini AI ફોટો તપાસે છે. આમાં લગભગ 10 થી 40 સેકન્ડ લાગે છે અને ઇન્ટરનેટ જોઈએ.",
+      s3t: "પરિણામ જુઓ", s3d: "ઍપ છોડ, રોગ, તેનું કારણ, AI ને કેટલી ખાતરી છે અને ઓળખનાં લક્ષણો બતાવે છે.",
+      s4t: "ઇલાજ મેળવો", s4d: "કુદરતી અને ઘરગથ્થુ ઇલાજ, રાસાયણિક ઇલાજ અને રોગ ફરી ન થાય તેના ઉપાયો મળે છે.",
+      featTitle: "ઍપમાં શું છે",
+      f1t: "AI થી ફોટો તપાસ", f1d: "ફોટો પાડો કે ગૅલેરીમાંથી પસંદ કરો. રોગનું નામ અને શું કરવું તે જાણો.",
+      f2t: "સામાન્ય રોગોની માહિતી", f2d: "ગુજરાતના પાકમાં વારંવાર જોવા મળતા 38 રોગ: લક્ષણ, કારણ અને ઇલાજ. ફોટાની જરૂર નથી.",
+      f3t: "32 છોડ", f3d: "તુલસી, મોગરો, આંબો, કપાસ, ડાંગર અને બીજા 27. છોડ પર ટૅપ કરો: સંભાળ અને રોગ જુઓ.",
+      f4t: "છોડની સંભાળ અને ખાતર", f4d: "યોગ્ય પાણી, તડકો, જમીન અને ખાતર, જેથી રોગ થાય જ નહીં.",
+      f5t: "લખીને કે બોલીને શોધો", f5d: "છોડ કે રોગનું નામ લખીને અથવા બોલીને શોધો.",
+      f6t: "મોટેથી સાંભળો", f6d: "ઍપ માહિતી તમારી ભાષામાં મોટેથી વાંચી સંભળાવે છે.",
+      f7t: "ત્રણ ભાષાઓ", f7d: "ગુજરાતી, હિન્દી અને અંગ્રેજી. ઍપમાં ગમે ત્યારે ભાષા બદલો.",
+      shotsTitle: "ત્રણ ભાષામાં ઍપ",
+      shotsSub: "એ જ ઍપ, એ જ સ્ક્રીન, ગુજરાતી, હિન્દી અને અંગ્રેજીમાં.",
+      pickCap: "શરૂઆતમાં ભાષા પસંદ કરો",
+      disTitle: "રોગના પેજની અંદર",
+      disSub: "ઓળખનાં લક્ષણો, કુદરતી અને ઘરગથ્થુ ઇલાજ, રાસાયણિક ઇલાજ અને રોગ અટકાવવાના ઉપાયો.",
+      tipsTitle: "સારો ફોટો કેવી રીતે પાડવો",
+      tip1: "એક જ પાન કે ડાળી ફ્રેમમાં રાખો.",
+      tip2: "દિવસના અજવાળામાં ફ્લૅશ વગર ફોટો પાડો.",
+      tip3: "ડાઘ કે રોગવાળો ભાગ સ્પષ્ટ દેખાવો જોઈએ.",
+      tip4: "પાનની ઉપરની અને નીચેની, બંને બાજુ તપાસો.",
+      noteTitle: "ધ્યાન રાખો",
+      note1: "AIનો જવાબ માર્ગદર્શન માટે છે, અંતિમ નિદાન નથી.",
+      note2: "દવા છાંટતી વખતે મોજાં અને માસ્ક પહેરો અને લેબલ પરની સૂચના વાંચો. ખાતરી માટે નજીકના કૃષિ વિજ્ઞાન કેન્દ્ર કે ખેતીવાડી અધિકારીની સલાહ લો.",
+      note3: "ફોટો તપાસ માટે ફોટો ઇન્ટરનેટ દ્વારા Google ના Gemini AI ને મોકલવામાં આવે છે.",
+      sci: "વિજ્ઞાન પ્રોજેક્ટ"
+    },
+    hi: {
+      appName: "पान डॉक्टर",
+      tagline: "फ़ोटो से पौधे का रोग पहचानें",
+      heroSub: "पान डॉक्टर किसानों और बागवानी करने वालों के लिए Android ऐप है। बीमार पत्ते की फ़ोटो लें, और AI रोग का नाम, उसका कारण और इलाज बताएगा, गुजराती, हिन्दी या अंग्रेज़ी में।",
+      howTitle: "यह कैसे काम करता है",
+      s1t: "फ़ोटो लें", s1d: "कैमरा खोलें या गैलरी से फ़ोटो चुनें। दिन की रोशनी में एक पत्ता फ़्रेम में रखें।",
+      s2t: "AI फ़ोटो जाँचता है", s2d: "Google का Gemini AI फ़ोटो जाँचता है। इसमें लगभग 10 से 40 सेकंड लगते हैं और इंटरनेट चाहिए।",
+      s3t: "नतीजा देखें", s3d: "ऐप पौधा, रोग, उसका कारण, AI को कितना भरोसा है और पहचान के लक्षण दिखाता है।",
+      s4t: "इलाज पाएँ", s4d: "प्राकृतिक और घरेलू इलाज, रासायनिक इलाज और रोग दोबारा न हो इसके उपाय मिलते हैं।",
+      featTitle: "ऐप में क्या है",
+      f1t: "AI से फ़ोटो जाँच", f1d: "फ़ोटो लें या गैलरी से चुनें। रोग का नाम और क्या करना है, जानें।",
+      f2t: "आम रोगों की जानकारी", f2d: "गुजरात की फ़सलों में अक्सर दिखने वाले 38 रोग: लक्षण, कारण और इलाज। फ़ोटो की ज़रूरत नहीं।",
+      f3t: "32 पौधे", f3d: "तुलसी, मोगरा, आम, कपास, धान और 27 और। पौधे पर टैप करें: देखभाल और रोग देखें।",
+      f4t: "पौधे की देखभाल और खाद", f4d: "सही पानी, धूप, मिट्टी और खाद, ताकि रोग हो ही नहीं।",
+      f5t: "लिखकर या बोलकर खोजें", f5d: "पौधे या रोग का नाम लिखकर या बोलकर खोजें।",
+      f6t: "ज़ोर से सुनें", f6d: "ऐप जानकारी आपकी भाषा में ज़ोर से पढ़कर सुनाता है।",
+      f7t: "तीन भाषाएँ", f7d: "गुजराती, हिन्दी और अंग्रेज़ी। ऐप में कभी भी भाषा बदलें।",
+      shotsTitle: "तीन भाषाओं में ऐप",
+      shotsSub: "वही ऐप, वही स्क्रीन, गुजराती, हिन्दी और अंग्रेज़ी में।",
+      pickCap: "शुरुआत में भाषा चुनें",
+      disTitle: "रोग के पेज के अंदर",
+      disSub: "पहचान के लक्षण, प्राकृतिक और घरेलू इलाज, रासायनिक इलाज और रोग से बचाव के उपाय।",
+      tipsTitle: "अच्छी फ़ोटो कैसे लें",
+      tip1: "फ़्रेम में एक ही पत्ता या डाली रखें।",
+      tip2: "दिन की रोशनी में, बिना फ़्लैश के फ़ोटो लें।",
+      tip3: "धब्बे या खराब हिस्सा साफ़ दिखना चाहिए।",
+      tip4: "पत्ते की ऊपर और नीचे, दोनों तरफ़ देखें।",
+      noteTitle: "ध्यान रखें",
+      note1: "AI का जवाब मार्गदर्शन के लिए है, अंतिम निदान नहीं।",
+      note2: "दवा छिड़कते समय दस्ताने और मास्क पहनें और लेबल के निर्देश पढ़ें। पक्का करने के लिए नज़दीकी कृषि विज्ञान केंद्र या कृषि अधिकारी से सलाह लें।",
+      note3: "फ़ोटो जाँच के लिए फ़ोटो इंटरनेट के ज़रिए Google के Gemini AI को भेजी जाती है।",
+      sci: "विज्ञान प्रोजेक्ट"
+    }
+  };
+
+  var titles = {
+    en: "Paan Doctor · Plant disease finder",
+    gu: "પાન ડૉક્ટર · છોડના રોગની ઓળખ",
+    hi: "पान डॉक्टर · पौधों के रोग की पहचान"
+  };
+
+  var nodes = document.querySelectorAll("[data-i]");
+  nodes.forEach(function (el) { el._en = el.innerHTML; });
+
+  function pick() {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q && /^(en|gu|hi)$/.test(q)) return q;
+    try { var s = localStorage.getItem("paan-lang"); if (s && /^(en|gu|hi)$/.test(s)) return s; } catch (e) {}
+    var langs = navigator.languages || [navigator.language || "en"];
+    for (var i = 0; i < langs.length; i++) {
+      var l = String(langs[i]).toLowerCase();
+      if (l.indexOf("gu") === 0) return "gu";
+      if (l.indexOf("hi") === 0) return "hi";
+      if (l.indexOf("en") === 0) return "en";
+    }
+    return "en";
+  }
+
+  function setLang(lang, remember) {
+    document.documentElement.lang = lang;
+    document.title = titles[lang];
+    nodes.forEach(function (el) {
+      el.innerHTML = lang === "en" ? el._en : (T[lang][el.getAttribute("data-i")] || el._en);
+    });
+    document.querySelectorAll(".seg button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
+    });
+    document.querySelectorAll("[data-fig]").forEach(function (f) {
+      f.classList.toggle("on", f.getAttribute("data-fig") === lang);
+    });
+    document.getElementById("heroShot").src = "screenshots/screen-" + lang + ".png";
+    if (remember) { try { localStorage.setItem("paan-lang", lang); } catch (e) {} }
+  }
+
+  document.querySelectorAll(".seg button").forEach(function (b) {
+    b.addEventListener("click", function () { setLang(b.getAttribute("data-lang"), true); });
+  });
+
+  setLang(pick(), false);
+})();
+</script>
+</body>
+</html>
